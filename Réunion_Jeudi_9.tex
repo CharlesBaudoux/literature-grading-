@@ -1,0 +1,63 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{setspace}
+
+% --- Configuration pour le bloc de code (la requête) ---
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    rulecolor=\color{gray!50},
+    numbers=none,
+    captionpos=b
+}
+
+\begin{document}
+\begin{abstract}
+Ce rapport synthétise tous ce qui a été réalisé durant la semaine qui précède le Jeudi 9 Juillet.
+\end{abstract}
+
+\vspace{0.5cm}
+
+\section{Contexte et Objectifs}
+Recherche scientifique d'article sur \textbf{Scopus}. Le but de cette recherche est d'identifier les travaux existants croisant l'évaluation académique (notation, évaluation multicritère) et l'ingénierie logicielle (algorithmique, parsing, modélisation de données).
+
+\section{Méthodologie de Filtrage Bibliographique}
+Voici la requête final qui a été la plus pertinente :  
+
+\subsection{Critères d'Inclusion}
+Les concepts suivants ont été exigés au sein des titres, résumés et mots-clés (TITLE-ABS-KEY) :
+\begin{itemize}
+    \item \textbf{Le public cible :} Étudiants et milieu universitaire (\textit{student*, undergraduate*, university...}).
+    \item \textbf{La logique métier :} Les processus de notation et d'évaluation (\textit{scoring, grading, assessment...}).
+    \item \textbf{Le modèle mathématique :} Les approches par arbres d'agrégation et méthodes multicritères (\textit{aggregation tree, MCDM, multi-criteria...}).
+    \item \textbf{L'implémentation technique :} L'architecture et le code (\textit{software, java, json, data model, xml...}).
+\end{itemize}
+
+\subsection{Critères d'Exclusion (Anti-Bruit)}
+Pour éviter les "faux positifs" liés à la polysémie du vocabulaire informatique, un filtre strict d'exclusion (\texttt{NOT}) a été appliqué pour écarter :
+\begin{itemize}
+    \item \textbf{L'Intelligence Artificielle et le Data Mining :} (\textit{deep learning, neural network, clustering, learning analytics...}), afin de privilégier une approche déterministe et non prédictive.
+    \item \textbf{Les Sciences Sociales et la Psychométrie :} (\textit{survey, questionnaire, psychometric, anova...}), pour éviter les simples analyses statistiques.
+    \item \textbf{Les domaines hors-sujet :} Bio-informatique, génétique, médecine, et normes de sécurité.
+\end{itemize}
+
+\section{L'Équation de Recherche}
+La requête finale soumise au moteur de recherche Scopus est la suivante, limitée aux articles de journaux à comité de lecture (\texttt{DOCTYPE(ar)}) dans les domaines de l'informatique (\texttt{COMP}) et de l'ingénierie (\texttt{ENGI}) :
+
+\begin{lstlisting}[caption={Requête Scopus finalisée}]
+TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" OR university ) AND ( scoring OR grading OR assessment OR "performance evaluation" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR "aggregation tree" OR "score aggregation" OR MCHP OR hierarch* OR "multi-level" ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND NOT TITLE-ABS-KEY ( "deep learning" OR "machine learning" OR "artificial intelligence" OR "neural network*" OR lstm OR fuzzy OR cnn OR llm OR "knowledge distillation" OR trajectory OR robot* OR autonomous OR survey OR questionnaire OR interview* OR "literature review" OR "case study" OR regression OR "factor analysis" OR psychometric* OR "mixed method*" OR delphi OR "structural equation" OR anova OR biology OR biologic* OR genetic* OR genome* OR rna OR dna OR bioinformatics OR medical OR clinical OR disease* OR "learning analytics" OR "data mining" OR snp OR safety OR regulation* OR "risk management" ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
+\end{lstlisting}
+
+\section{Résultats Documentaires}
+L'exécution de cette requête a permis d'extraire un corpus très précis de \textbf{230 documents}. Ce volume constitue une base solide et exploitable, sur lequel un trie humain des articles est nécessaire tout de même. Il élimine le bruit bibliographique tout en garantissant la couverture des méthodologies de conception logicielle (arbres d'agrégation, structures de données) appliquées au calcul et à l'évaluation des performances étudiantes.
+
