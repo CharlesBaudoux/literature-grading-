@@ -1,0 +1,41 @@
+# Fichiers auxiliaires et de compilation LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+*.spl
+
+# Fichiers générés par des outils comme texindy ou makeglossaries
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+
+# Dossiers et fichiers générés par certains éditeurs de texte (comme VS Code)
+.vscode/
+*.code-workspace
+
+# Fichiers systèmes (Windows/macOS/Linux)
+.DS_Store
+Thumbs.db
+*~
