@@ -13,7 +13,12 @@
 % --- Configuration pour le bloc de code (la requête) ---
 \lstset{
     basicstyle=\ttfamily\footnotesize,
+    columns=fullflexible,      % évite les espaces parasites entre caractères à la copie
+    keepspaces=true,           % conserve les espaces réels sans en ajouter
     breaklines=true,
+    breakatwhitespace=true,    % ne coupe jamais au milieu d'un mot/token
+    breakindent=0pt,
+    breakautoindent=false,
     backgroundcolor=\color{gray!10},
     frame=single,
     rulecolor=\color{gray!50},
@@ -60,5 +65,61 @@ TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" O
 
 \section{Résultats Documentaires}
 L'exécution de cette requête a permis d'extraire un corpus très précis de \textbf{230 documents}. Ce volume constitue une base solide et exploitable, sur lequel un trie humain des articles est nécessaire tout de même. Il élimine le bruit bibliographique tout en garantissant la couverture des méthodologies de conception logicielle (arbres d'agrégation, structures de données) appliquées au calcul et à l'évaluation des performances étudiantes.
+
+\section{Requête V1 : Suppression du \texttt{NOT TITLE-ABS-KEY}}
+
+\subsection{Motivation méthodologique}
+La requête V0 s'appuie sur un bloc massif d'exclusion \texttt{AND NOT TITLE-ABS-KEY} d'une trentaine de termes. Ce choix pose trois difficultés :
+\begin{itemize}
+    \item \textbf{Faux négatifs silencieux :} un article est écarté dès qu'un terme d'exclusion apparaît \emph{n'importe où} dans le titre, le résumé ou les mots-clés. Un travail parfaitement pertinent mentionnant en passant « \textit{contrairement aux approches de} machine learning » serait éliminé à tort.
+    \item \textbf{Non-reproductibilité :} la liste des termes exclus est arbitraire et difficile à justifier dans une démarche scientifique.
+    \item \textbf{Perte de couverture :} le résumé (ABS) et les mots-clés (KEY) sont des champs « bruités » ; y appliquer une exclusion stricte coupe une partie du corps légitime de la littérature.
+\end{itemize}
+Conformément à la consigne, cette version \textbf{supprime tout \texttt{NOT TITLE-ABS-KEY}}. Le seul filtre d'exclusion conservé est un \texttt{NOT TITLE} \emph{court}, restreint au champ le plus fiable (le titre) et limité aux domaines franchement hors-sujet (médical, génomique, robotique). Le risque de faux négatif y est quasi nul : un article dont le \emph{titre} porte sur la médecine ou le génome n'appartient pas à notre périmètre.
+
+\subsection{Stratégie de calibration du volume (400--500 articles)}
+Retirer le bloc \texttt{NOT TITLE-ABS-KEY} \textbf{augmente} mécaniquement le nombre de résultats au-delà des 230 documents de la V0. Pour viser la cible de 400 à 500 articles, deux leviers sont mobilisés :
+\begin{enumerate}
+    \item \textbf{Élargissement thématique ciblé :} le pilier multicritère est enrichi de synonymes standards du domaine (\textit{MCDA}, \textit{MCDM}, \textit{AHP}, « \textit{weighted aggregation} »), qui restent strictement dans le sujet.
+    \item \textbf{Exclusion minimale par le titre :} un \texttt{NOT TITLE} de six termes hors-domaine seulement, pour retirer le bruit le plus évident sans amputer le corps de la littérature.
+\end{enumerate}
+
+\subsection{L'Équation de Recherche V1}
+\begin{lstlisting}[caption={Requête Scopus V1 sans NOT TITLE-ABS-KEY}]
+TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" OR university OR academic ) AND ( scoring OR grading OR assessment OR "performance evaluation" OR "academic performance" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR "aggregation tree" OR "score aggregation" OR MCDM OR MCDA OR MCHP OR AHP OR hierarch* OR "multi-level" OR "weighted aggregation" ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND NOT TITLE ( medical OR clinical OR genom* OR disease OR patient* OR robot* ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
+\end{lstlisting}
+
+\subsection{Réglage fin après exécution}
+Le nombre exact de résultats ne peut être garanti sans lancer la requête sur Scopus. Si le volume observé sort de la cible 400--500, l'ajuster par ces leviers, du plus fin au plus grossier :
+\begin{itemize}
+    \item \textbf{Trop d'articles ($>$500) :} ajouter un ou deux termes au \texttt{NOT TITLE} (par ex. \textit{genetic}, \textit{bioinformatic*}), ou retirer les synonymes les plus larges du pilier multicritère (\textit{hierarch*}, « \textit{multi-level} »).
+    \item \textbf{Trop peu d'articles ($<$400) :} retirer un terme du \texttt{NOT TITLE}, ou enrichir le pilier d'implémentation (ajout de \textit{database}, \textit{implementation}, \textit{platform}).
+\end{itemize}
+
+\section{Requête V2 : Élargissement des types de documents et resserrement thématique}
+
+\subsection{Deux ajustements}
+L'exécution de la V1 renvoie \textbf{1115 documents} en se limitant pourtant au seul type « article ». Deux corrections sont apportées :
+\begin{enumerate}
+    \item \textbf{Ne plus se limiter aux articles :} le champ \texttt{DOCTYPE} est élargi aux \emph{articles} (\texttt{ar}), \emph{communications de conférence} (\texttt{cp}) et \emph{revues de littérature} (\texttt{re}), qui constituent l'ensemble des productions à comité de lecture. Les communications de conférence sont particulièrement importantes en informatique.
+    \item \textbf{Resserrer sans \texttt{NOT TITLE-ABS-KEY} :} la réduction du volume passe par la \emph{précision des critères d'inclusion}, et non par un bloc d'exclusion massif. Deux termes trop larges du pilier multicritère sont retirés :
+    \begin{itemize}
+        \item \texttt{hierarch*} — capte « \textit{hierarchical clustering / model / network} », omniprésent en informatique sans rapport avec l'agrégation multicritère ;
+        \item « \texttt{multi-level} » — modélisation multi-niveaux générique.
+    \end{itemize}
+    Le terme \texttt{academic} seul est également retiré du pilier public (redondant avec « \textit{academic performance} » et trop large). Les termes réellement discriminants du domaine (\texttt{MCDM}, \texttt{MCDA}, \texttt{AHP}, « \textit{aggregation tree} »…) sont conservés.
+\end{enumerate}
+
+\subsection{L'Équation de Recherche V2}
+\begin{lstlisting}[caption={Requête Scopus V2 -- multi-types, resserrée, sans NOT TITLE-ABS-KEY}]
+TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" ) AND ( scoring OR grading OR assessment OR "performance evaluation" OR "academic performance" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR "aggregation tree" OR "score aggregation" OR MCDM OR MCDA OR MCHP OR AHP OR "weighted aggregation" ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND NOT TITLE ( medical OR clinical OR genom* OR disease OR patient* OR robot* ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) OR LIMIT-TO ( DOCTYPE , "cp" ) OR LIMIT-TO ( DOCTYPE , "re" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
+\end{lstlisting}
+
+\subsection{Échelle de resserrement (vers 400--500)}
+L'élargissement des types de documents augmente le volume, tandis que la précision du pilier multicritère le réduit fortement. Si le compte reste hors de la cible, agir dans cet ordre :
+\begin{itemize}
+    \item \textbf{Encore trop ($>$500) :} retirer \texttt{assessment} du pilier notation (conserver \textit{grading}, \textit{scoring}, « \textit{performance evaluation} ») ; puis retirer \texttt{university} seul ; puis restreindre \texttt{SUBJAREA} à \texttt{COMP} uniquement ; en dernier recours, ajouter au \texttt{NOT TITLE} quelques termes hors-domaine (\textit{image}, \textit{wireless}, \textit{network}, \textit{energy}).
+    \item \textbf{Trop peu ($<$400) :} réintroduire \texttt{hierarch*} ; ajouter le type \emph{chapitre d'ouvrage} (\texttt{LIMIT-TO ( DOCTYPE , "ch" )}) ; enrichir le pilier d'implémentation (\textit{database}, \textit{platform}, \textit{implementation}).
+\end{itemize}
 
 \end{document}
