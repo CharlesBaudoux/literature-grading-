@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Genere un classeur Excel de screening manuel a partir de l'export Scopus (requete V2)."""
+"""Genere le CSV enrichi (URL unique) puis le classeur Excel de screening manuel.
+
+Source : export Scopus brut (requete V2, 393 references).
+Etape 1 : ajout d'une colonne "URL unique" = https://doi.org/<DOI>, sinon lien Scopus via l'EID.
+Etape 2 : construction du classeur de tri avec les colonnes de pertinence.
+"""
 
 import os
 from urllib.parse import quote_plus
@@ -10,18 +15,46 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-SRC = "scopus_V2_417.csv"
+BRUT = "/mnt/c/Users/cbcb1/Downloads/scopus.csv"
+SRC = "scopus_V2_393.csv"
 OUT = "screening_scopus_V2.xlsx"
+DOI_BASE = "https://doi.org/"
+SCOPUS_EID = "https://www.scopus.com/record/display.uri?eid={}&origin=resultslist"
 SCIHUB = "https://sci-hub.fr/"
 SCHOLAR = "https://scholar.google.com/scholar?q="
-
-df = pd.read_csv(SRC)
 
 
 def clean(v):
     if pd.isna(v):
         return ""
     return str(v).strip()
+
+
+# --- Etape 1 : CSV enrichi d'une colonne "URL unique" ----------------------
+# Lecture de l'export Scopus brut (virgules, UTF-8) ; a defaut, du CSV deja genere.
+if os.path.exists(BRUT):
+    df = pd.read_csv(BRUT)
+else:
+    df = pd.read_csv(SRC, sep=";", encoding="utf-8-sig")
+
+
+def url_unique(r):
+    """Identifiant web stable : DOI si disponible, sinon fiche Scopus via l'EID."""
+    doi = clean(r["DOI"])
+    if doi:
+        return DOI_BASE + doi
+    eid = clean(r["EID"])
+    if eid:
+        return SCOPUS_EID.format(eid)
+    return clean(r["Link"])
+
+
+df["URL unique"] = df.apply(url_unique, axis=1)
+# Separateur ';' + BOM UTF-8 : Excel (config FR) ouvre le fichier en colonnes directement.
+df.to_csv(SRC, index=False, sep=";", encoding="utf-8-sig", lineterminator="\r\n")
+print(f"{SRC} : {len(df)} references, colonne 'URL unique' ajoutee")
+print("  via DOI  :", int(df["DOI"].notna().sum()))
+print("  via EID  :", int(df["DOI"].isna().sum()))
 
 
 def acces(r):
@@ -35,34 +68,34 @@ def acces(r):
     return "", ""
 
 
-# --- Recuperation des decisions deja saisies (regeneration non destructive) ---
+# --- Recuperation des saisies deja faites (regeneration non destructive) ---
+TRI_COLS = ["Format de fichier", "Logiciel", "Motif", "Commentaires"]
 anciennes = {}
 if os.path.exists(OUT):
     old = load_workbook(OUT)["Screening"]
     entetes = [c.value for c in old[1]]
-    try:
-        i_eid = entetes.index("EID") + 1
-    except ValueError:
-        i_eid = None
-    for row in old.iter_rows(min_row=2):
-        cle = row[i_eid - 1].value if i_eid else row[4].value  # EID sinon titre
-        vals = [row[1].value, row[2].value, row[3].value]
-        if cle and any(vals):
-            anciennes[cle] = vals
+    idx = {n: entetes.index(n) for n in TRI_COLS + ["EID"] if n in entetes}
+    if "EID" in idx:
+        for row in old.iter_rows(min_row=2):
+            cle = row[idx["EID"]].value
+            vals = {n: row[idx[n]].value for n in TRI_COLS if n in idx}
+            if cle and any(vals.values()):
+                anciennes[cle] = vals
     if anciennes:
-        print(f"Décisions récupérées depuis le classeur existant : {len(anciennes)}")
+        print(f"Saisies recuperees depuis le classeur existant : {len(anciennes)}")
 
 
-# --- Colonnes du classeur : donnees Scopus puis colonnes de decision -------
-def prec(r, k):
-    return (anciennes.get(clean(r["EID"])) or ["", "", ""])[k]
+def prec(r, nom):
+    return (anciennes.get(clean(r["EID"])) or {}).get(nom) or ""
 
 
+# --- Colonnes du classeur : tri manuel puis donnees Scopus -----------------
 cols = [
     ("N°", 6, lambda r, i: i + 1),
-    ("Décision", 12, lambda r, i: prec(r, 0)),
-    ("Motif", 22, lambda r, i: prec(r, 1)),
-    ("Commentaires", 30, lambda r, i: prec(r, 2)),
+    ("Format de fichier", 16, lambda r, i: prec(r, "Format de fichier")),
+    ("Logiciel", 16, lambda r, i: prec(r, "Logiciel")),
+    ("Motif", 22, lambda r, i: prec(r, "Motif")),
+    ("Commentaires", 30, lambda r, i: prec(r, "Commentaires")),
     ("Titre", 60, lambda r, i: clean(r["Title"])),
     ("Année", 8, lambda r, i: clean(r["Year"])),
     ("Auteurs", 32, lambda r, i: clean(r["Authors"])),
@@ -74,28 +107,34 @@ cols = [
     ("Mots-clés auteurs", 40, lambda r, i: clean(r["Author Keywords"])),
     ("Mots-clés index", 40, lambda r, i: clean(r["Index Keywords"])),
     ("DOI", 26, lambda r, i: clean(r["DOI"])),
+    ("URL unique", 16, lambda r, i: "Ouvrir" if clean(r["URL unique"]) else ""),
     ("Accès texte", 14, lambda r, i: acces(r)[1]),
-    ("Lien Scopus", 14, lambda r, i: clean(r["Link"])),
+    ("Lien Scopus", 14, lambda r, i: "Scopus" if clean(r["Link"]) else ""),
     ("EID", 22, lambda r, i: clean(r["EID"])),
 ]
-LIENS = {"Accès texte": lambda r: acces(r)[0], "Lien Scopus": lambda r: clean(r["Link"])}
+LIENS = {
+    "URL unique": lambda r: clean(r["URL unique"]),
+    "Accès texte": lambda r: acces(r)[0],
+    "Lien Scopus": lambda r: clean(r["Link"]),
+}
 
 wb = Workbook()
 ws = wb.active
 ws.title = "Screening"
 
 HEAD_DATA = PatternFill("solid", fgColor="1F3864")
-HEAD_DEC = PatternFill("solid", fgColor="C55A11")
+HEAD_TRI = PatternFill("solid", fgColor="C55A11")
 ALT = PatternFill("solid", fgColor="F2F2F2")
+PERT = PatternFill("solid", fgColor="FCE4D6")
 THIN = Side(style="thin", color="BFBFBF")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-DECISION_COLS = {"Décision", "Motif", "Commentaires"}
+PERTINENCE_COLS = {"Format de fichier", "Logiciel"}
 
 # En-tetes
 for j, (name, width, _) in enumerate(cols, start=1):
     c = ws.cell(row=1, column=j, value=name)
     c.font = Font(bold=True, color="FFFFFF", size=11)
-    c.fill = HEAD_DEC if name in DECISION_COLS else HEAD_DATA
+    c.fill = HEAD_TRI if name in set(TRI_COLS) else HEAD_DATA
     c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     c.border = BORDER
     ws.column_dimensions[get_column_letter(j)].width = width
@@ -106,7 +145,9 @@ for i, (_, r) in enumerate(df.iterrows()):
     for j, (name, _, getter) in enumerate(cols, start=1):
         c = ws.cell(row=row, column=j, value=getter(r, i))
         c.border = BORDER
-        if i % 2:
+        if name in PERTINENCE_COLS:
+            c.fill = PERT
+        elif i % 2:
             c.fill = ALT
         if name in LIENS:
             url = LIENS[name](r)
@@ -119,7 +160,7 @@ for i, (_, r) in enumerate(df.iterrows()):
         if name in ("Titre", "Résumé", "Auteurs", "Source",
                     "Mots-clés auteurs", "Mots-clés index", "Commentaires"):
             c.alignment = Alignment(vertical="top", wrap_text=True)
-        elif name in ("N°", "Année", "Citations", "Décision"):
+        elif name in ("N°", "Année", "Citations") or name in PERTINENCE_COLS:
             c.alignment = Alignment(horizontal="center", vertical="top")
         else:
             c.alignment = Alignment(vertical="top")
@@ -128,37 +169,47 @@ for i, (_, r) in enumerate(df.iterrows()):
 n = len(df) + 1
 last = get_column_letter(len(cols))
 
-# Liste deroulante de decision
-dv = DataValidation(type="list", formula1='"Inclus,Exclu,À discuter"', allow_blank=True)
-dv.prompt = "Choisir : Inclus / Exclu / À discuter"
-dv.promptTitle = "Décision de screening"
+# Listes deroulantes de pertinence
+dv = DataValidation(type="list", formula1='"Oui,Non,À vérifier"', allow_blank=True)
+dv.prompt = "L'article traite-t-il d'un format de fichier ?"
+dv.promptTitle = "Pertinence : format de fichier"
 ws.add_data_validation(dv)
 dv.add(f"B2:B{n}")
 
+dv2 = DataValidation(type="list", formula1='"Oui,Non,À vérifier"', allow_blank=True)
+dv2.prompt = "L'article traite-t-il d'un logiciel ?"
+dv2.promptTitle = "Pertinence : logiciel"
+ws.add_data_validation(dv2)
+dv2.add(f"C2:C{n}")
+
 # Motifs d'exclusion frequents
-dv2 = DataValidation(
+dv3 = DataValidation(
     type="list",
     formula1='"Hors sujet,Hors périmètre méthodo,Pas d\'accès,Doublon,Langue,Type de document,Qualité insuffisante"',
     allow_blank=True,
 )
-ws.add_data_validation(dv2)
-dv2.add(f"C2:C{n}")
+ws.add_data_validation(dv3)
+dv3.add(f"D2:D{n}")
 
 ws.auto_filter.ref = f"A1:{last}{n}"
-ws.freeze_panes = "E2"
+ws.freeze_panes = "F2"
 ws.sheet_view.zoomScale = 90
 ws.row_dimensions[1].height = 32
 
 # --- Onglet suivi ---------------------------------------------------------
 ws2 = wb.create_sheet("Suivi")
-ws2.column_dimensions["A"].width = 26
+ws2.column_dimensions["A"].width = 30
 ws2.column_dimensions["B"].width = 14
 suivi = [
     ("Indicateur", "Valeur"),
     ("Total références", f"={n - 1}"),
-    ("Inclus", f"=COUNTIF(Screening!B2:B{n},\"Inclus\")"),
-    ("Exclus", f"=COUNTIF(Screening!B2:B{n},\"Exclu\")"),
-    ("À discuter", f"=COUNTIF(Screening!B2:B{n},\"À discuter\")"),
+    ("Format de fichier : Oui", f'=COUNTIF(Screening!B2:B{n},"Oui")'),
+    ("Format de fichier : Non", f'=COUNTIF(Screening!B2:B{n},"Non")'),
+    ("Format de fichier : à vérifier", f'=COUNTIF(Screening!B2:B{n},"À vérifier")'),
+    ("Logiciel : Oui", f'=COUNTIF(Screening!C2:C{n},"Oui")'),
+    ("Logiciel : Non", f'=COUNTIF(Screening!C2:C{n},"Non")'),
+    ("Logiciel : à vérifier", f'=COUNTIF(Screening!C2:C{n},"À vérifier")'),
+    ("Pertinents (les deux Oui)", f'=COUNTIFS(Screening!B2:B{n},"Oui",Screening!C2:C{n},"Oui")'),
     ("Non traités", f"=COUNTBLANK(Screening!B2:B{n})"),
     ("Avancement", f"=1-COUNTBLANK(Screening!B2:B{n})/{n - 1}"),
 ]
@@ -170,8 +221,8 @@ for i, (a, b) in enumerate(suivi, start=1):
             c.fill = HEAD_DATA
     ca.border = cb.border = BORDER
     cb.alignment = Alignment(horizontal="center")
-ws2["B7"].number_format = "0.0%"
+ws2[f"B{len(suivi)}"].number_format = "0.0%"
 
 wb.save(OUT)
 print(f"{OUT} : {n - 1} références, {len(cols)} colonnes")
-print("Sans DOI (pas de lien Sci-Hub) :", int(df["DOI"].isna().sum()))
+print("Sans DOI (URL unique = fiche Scopus) :", int(df["DOI"].isna().sum()))

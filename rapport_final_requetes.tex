@@ -13,9 +13,13 @@
 \usepackage{listings}
 \usepackage{colortbl}
 
+% Style des requêtes : copier-coller fidèle (pas de flèche, pas d'espace ni
+% d'indentation ajoutés lors de la coupure des lignes).
 \lstdefinestyle{scopus}{basicstyle=\ttfamily\tiny,breaklines=true,breakatwhitespace=true,
- frame=single,framesep=3pt,backgroundcolor=\color{gray!8},columns=fullflexible,
- postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}}
+ frame=single,framesep=3pt,backgroundcolor=\color{gray!8},
+ columns=fullflexible,keepspaces=true,upquote=true,
+ breakindent=0pt,breakautoindent=false,xleftmargin=0pt,xrightmargin=0pt,
+ showstringspaces=false,postbreak=}
 \lstset{style=scopus}
 
 \newcommand{\code}[1]{\texttt{\small #1}}
@@ -368,6 +372,8 @@ Nombre de termes exclus & 41 & 50 & 50 & 6 & \textbf{6} \\
 \end{center}
 
 \section{Requêtes}
+
+\noindent\small Les requêtes ci-dessous se copient telles quelles ; elles sont aussi disponibles sur une seule ligne dans \code{requete\_V0.txt}, \code{requete\_V1.txt} et \code{requete\_V2.txt}.\normalsize
 
 \subsection*{V0 --- 230 documents}
 \begin{lstlisting}
