@@ -1,11 +1,2 @@
 TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" ) AND ( scoring OR grading OR assessment OR "performance evaluation" OR "academic performance" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR MCDM OR MCDA OR aggregation ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) OR LIMIT-TO ( DOCTYPE , "cp" ) OR LIMIT-TO ( DOCTYPE , "re" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
 
-
-1/ A partir, exporté en csv
-
-2/ AJouter des colonnes dans le csv, avce une url unique, le lien avec le DOI, le site officiel et si pas de DOI, on prend le lien de scopus avec l'EID
-
-3/ Mettre sur Excel pour faire le trie
- AJouter colonne pour la pertinence "format de fichier" et "logiciel"
-
- Refaire l'aléatoire des lignes de l'excel.  
