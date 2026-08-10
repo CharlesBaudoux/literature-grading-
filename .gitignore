@@ -41,3 +41,6 @@ Thumbs.db
 *~
 # Environnement Python local
 .venv/
+
+# Sauvegardes locales
+*.backup.xlsx

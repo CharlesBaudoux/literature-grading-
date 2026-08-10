@@ -1,0 +1,78 @@
+% ======================================================================
+%  Introduction du rapport de recherche bibliographique (JGrapa / Scopus)
+%  Fichier autonome : compile seul avec pdflatex.
+%  Pour l'insérer dans le rapport complet, ne reprendre que le corps
+%  situé entre \begin{document} et \end{document}.
+% ======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{hmargin=2.2cm, vmargin=2.2cm}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{scopus}{basicstyle=\ttfamily\tiny,breaklines=true,
+  breakatwhitespace=true,frame=single,framesep=3pt,
+  backgroundcolor=\color{gray!8},columns=fullflexible,keepspaces=true,
+  upquote=true,breakindent=0pt,breakautoindent=false,xleftmargin=0pt,
+  xrightmargin=0pt,showstringspaces=false,postbreak=}
+\lstset{style=scopus}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{Introduction}
+
+Ce rapport rend compte de la recherche bibliographique menée autour de JGrapa,
+une bibliothèque Java qui représente la note d'un étudiant sous la forme d'un
+arbre de critères et qui agrège ensuite ces critères selon des règles explicites,
+comme une somme pondérée ou une moyenne ordonnée. La bibliothèque fait donc deux
+choses distinctes, décrire une évaluation dans un format de données lisible et
+sérialisable, et calculer une note à partir de cette description. La question
+posée réunit ces deux aspects. Existe-t-il, dans la littérature en informatique
+et en ingénierie, des travaux qui proposent déjà un logiciel ou un format de
+fichier permettant de représenter et d'agréger de façon multicritère les notes
+d'étudiants ?
+
+Cette question se pose avant de poursuivre le développement. Si un format publié
+existait, il serait préférable de s'y conformer plutôt que d'en inventer un
+autre, puisque l'intérêt d'un format tient à ce que plusieurs outils le
+partagent. Si rien n'existe, cette absence justifie l'existence du projet et
+constitue elle-même un résultat, à condition d'avoir été établie de façon
+vérifiable. Une impression fondée sur quelques lectures ne suffit pas à conclure
+qu'un domaine est vide, car l'absence de résultat peut toujours venir de la
+manière d'interroger la base. L'équation de recherche a donc été construite et
+documentée version par version, afin qu'un lecteur puisse juger lui-même de
+l'étendue du filet.
+
+La requête retenue croise quatre exigences simultanées dans les titres, résumés
+et mots-clés, le public universitaire, l'acte de notation, le vocabulaire
+multicritère et l'implémentation logicielle ou le format de données. C'est cette
+quatrième exigence qui sépare le sujet des nombreuses revues consacrées à
+l'évaluation multicritère en éducation, où la question du support informatique
+n'apparaît pas. Trois éléments justifient ce choix. D'abord, chaque
+terme a été ajouté ou retiré après mesure de son effet sur le volume de
+résultats, ce qui rend les décisions contrôlables plutôt que simplement
+affirmées. Ensuite, la requête ne comporte aucune exclusion portant sur les
+résumés, le resserrement venant de la précision des critères d'inclusion, si bien
+qu'aucun article n'est écarté par la seule présence d'un mot. Enfin, elle couvre
+les articles, les communications de conférence et les revues de littérature dans
+les domaines informatique et ingénierie, ce qui compte puisque les conférences
+représentent près de la moitié du corpus obtenu.
+
+\begin{lstlisting}
+TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" ) AND ( scoring OR grading OR assessment OR "performance evaluation" OR "academic performance" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR MCDM OR MCDA OR aggregation ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) OR LIMIT-TO ( DOCTYPE , "cp" ) OR LIMIT-TO ( DOCTYPE , "re" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
+\end{lstlisting}
+
+\noindent
+Ce compromis donne 393 documents, un volume assez restreint pour que chacun ait
+été examiné un par un, sans échantillonnage ni tri automatique. Les pages qui
+suivent retracent la construction de cette équation, version après version, avec
+les volumes obtenus à chaque étape, de sorte que le lecteur dispose des éléments
+nécessaires pour apprécier ce que la requête retient et ce qu'elle écarte.
+
+\end{document}
