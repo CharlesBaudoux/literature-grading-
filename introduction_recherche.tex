@@ -1,0 +1,70 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{hmargin=2.2cm, vmargin=2.2cm}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{scopus}{basicstyle=\ttfamily\tiny,breaklines=true,
+  breakatwhitespace=true,frame=single,framesep=3pt,
+  backgroundcolor=\color{gray!8},columns=fullflexible,keepspaces=true,
+  upquote=true,breakindent=0pt,breakautoindent=false,xleftmargin=0pt,
+  xrightmargin=0pt,showstringspaces=false,postbreak=}
+\lstset{style=scopus}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{Introduction}
+
+This report presents the bibliographic search carried out around JGrapa, a Java
+library that represents a student's mark as a tree of criteria and then
+aggregates those criteria according to explicit rules, such as a weighted sum or
+an ordered weighted average. The library therefore does two distinct things,
+describing an assessment in a readable and serialisable data format, and
+computing a mark from that description. The question addressed here brings both
+aspects together. Does the literature in computer science and engineering already
+contain work proposing a software tool or a file format able to represent and
+aggregate student marks in a multi-criteria way?
+
+The question arises before development goes any further. If a published format
+existed, conforming to it would be preferable to inventing another one, since the
+value of a format lies in being shared by several tools. If nothing exists, that
+absence justifies the project and is itself a result, provided it has been
+established in a verifiable way. An impression based on a handful of readings is
+not enough to conclude that a field is empty, because a lack of results can
+always come from the way the database was queried. The search equation was
+therefore built and documented version by version, so that readers can judge for
+themselves how wide the net was.
+
+The query retained requires four conditions to hold at once in titles, abstracts
+and keywords, namely the academic population, the act of grading, multi-criteria
+vocabulary, and software implementation or data format. This fourth requirement
+is what separates the topic from the many reviews devoted to multi-criteria
+assessment in education, where the question of software support does not appear.
+Three points justify the choice. First, every term was added or removed once its
+effect on the number of results had been measured, which makes the decisions
+checkable rather than merely asserted. Second, the query contains no exclusion
+applied to abstracts, the narrowing coming from the precision of the inclusion
+criteria, so that no article is discarded on the strength of a single word.
+Third, it covers articles, conference papers and literature reviews within the
+computer science and engineering subject areas, which matters since conference
+papers account for close to half of the resulting corpus.
+
+\begin{lstlisting}
+TITLE-ABS-KEY ( ( student* OR learner* OR undergraduate* OR "higher education" ) AND ( scoring OR grading OR assessment OR "performance evaluation" OR "academic performance" ) AND ( "multiple criteria" OR "multi-criteria" OR multicriteria OR MCDM OR MCDA OR aggregation ) AND ( software OR algorithm OR framework OR tool OR system OR java OR json OR xml OR "file format" OR "data structure" OR "data model" OR parse* ) ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) OR LIMIT-TO ( DOCTYPE , "cp" ) OR LIMIT-TO ( DOCTYPE , "re" ) ) AND ( LIMIT-TO ( SUBJAREA , "COMP" ) OR LIMIT-TO ( SUBJAREA , "ENGI" ) )
+\end{lstlisting}
+
+\noindent
+This trade-off yields 393 documents, a volume small enough for each of them to
+have been examined one by one, with no sampling and no automatic filtering. The
+pages that follow retrace the construction of the equation, version after
+version, together with the volumes obtained at each step, so that readers have
+what they need in order to appreciate what the query keeps and what it leaves
+out.
+
+\end{document}
