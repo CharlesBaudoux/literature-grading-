@@ -182,10 +182,10 @@ dv2.promptTitle = "Pertinence : logiciel"
 ws.add_data_validation(dv2)
 dv2.add(f"C2:C{n}")
 
-# Motifs d'exclusion frequents
+# Motif : "lien avec jgrapa" = article retenu, les suivants = motifs d'exclusion
 dv3 = DataValidation(
     type="list",
-    formula1='"Hors sujet,Hors périmètre méthodo,Pas d\'accès,Doublon,Langue,Type de document,Qualité insuffisante"',
+    formula1='"lien avec jgrapa,Hors sujet,Hors périmètre méthodo,Pas d\'accès,Doublon,Langue,Type de document,A verifier"',
     allow_blank=True,
 )
 ws.add_data_validation(dv3)
